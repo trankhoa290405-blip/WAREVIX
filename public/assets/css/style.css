@@ -709,4 +709,37 @@ html, body {
 @media print {
   .wms-chat-widget { display: none !important; }
 }
+/* Dashboard chart responsive */
+.wms-chart-box {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
 
+.wms-chart-box--inout {
+    height: 260px;
+}
+
+.wms-chart-box--branch {
+    width: 100%;
+    max-width: 260px;
+    height: 260px;
+    margin: 0 auto;
+}
+
+.wms-chart-box canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-width: 576px) {
+    .wms-chart-box--inout {
+        height: 230px;
+    }
+
+    .wms-chart-box--branch {
+        height: 240px;
+        max-width: 240px;
+    }
+}
