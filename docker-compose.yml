@@ -1,0 +1,67 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wms-php
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: warehouse_management
+      DB_USER: wms_user
+      DB_PASS: wms_local_password_change_me
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - wms-network
+
+  mysql:
+    image: mysql:8.4
+    container_name: wms-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: wms_root_password_change_me
+      MYSQL_DATABASE: warehouse_management
+      MYSQL_USER: wms_user
+      MYSQL_PASSWORD: wms_local_password_change_me
+    ports:
+      - "3307:3306"
+    volumes:
+      - wms-mysql-data:/var/lib/mysql
+      - ./database/warehouse_management.sql:/docker-entrypoint-initdb.d/01-warehouse.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pwms_root_password_change_me"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - wms-network
+
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    container_name: wms-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - wms-network
+
+volumes:
+  wms-mysql-data:
+
+networks:
+  wms-network:
+    driver: bridge

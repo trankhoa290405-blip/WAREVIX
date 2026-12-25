@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+class Logger
+{
+    public static function write(string $level, string $message, array $context = []): void
+    {
+        $dir = BASE_PATH . '/storage/logs';
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $line = sprintf(
+            "[%s] [%s] %s%s\n",
+            gmdate('Y-m-d H:i:s'),
+            strtoupper($level),
+            $message,
+            $context ? ' ' . json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : ''
+        );
+        @file_put_contents($dir . '/app-' . gmdate('Y-m-d') . '.log', $line, FILE_APPEND | LOCK_EX);
+    }
+
+    public static function error(string $message, array $context = []): void
+    {
+        self::write('error', $message, $context);
+    }
+
+    public static function info(string $message, array $context = []): void
+    {
+        self::write('info', $message, $context);
+    }
+}
